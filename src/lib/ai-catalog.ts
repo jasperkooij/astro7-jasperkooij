@@ -4,8 +4,9 @@ import { SITE_URL, site } from './site';
  * Machine-readable list of what this site offers AI agents, served at
  * /.well-known/ai-catalog.json (AI Catalog, ai-catalog.io, specVersion 0.9).
  * Entries also carry ARD-style displayName + representativeQueries (both specs allow extra
- * members). Deliberately no /.well-known/ard.json: ARD only accepts agent artifact types
- * (MCP server cards, agent skills…) and Lighthouse flags llms.txt entries there.
+ * members). Lighthouse validates it as an ARD manifest, which only accepts agent artifact
+ * types, so llms.txt / llms-full.txt are not listed here (robots.txt, the Link header and
+ * <head> already point to them). No /.well-known/ard.json for the same reason.
  * Only lists things that exist: no API, MCP server or login on this site.
  */
 const DOMAIN = new URL(SITE_URL).hostname;
@@ -18,34 +19,6 @@ export const aiCatalog = {
 		documentationUrl: `${SITE_URL}/llms.txt`
 	},
 	entries: [
-		{
-			identifier: `urn:air:${DOMAIN}:llms.txt`,
-			displayName: 'Site index for language models (llms.txt)',
-			description:
-				'Short Markdown-formatted index of every page and blog post on jasperkooij.com, with descriptions. Every page URL also returns clean Markdown when requested with "Accept: text/markdown".',
-			type: 'text/plain',
-			url: `${SITE_URL}/llms.txt`,
-			tags: ['llms.txt', 'markdown', 'site-index'],
-			representativeQueries: [
-				'Who is Jasper Kooij?',
-				'What pages are on jasperkooij.com?',
-				'Find Jasper Kooij’s professional profile'
-			]
-		},
-		{
-			identifier: `urn:air:${DOMAIN}:llms-full.txt`,
-			displayName: 'Full site content in Markdown (llms-full.txt)',
-			description:
-				'The complete content of every page and blog post in one Markdown-formatted file: background, services, technologies, booking engine integrations and FAQ.',
-			type: 'text/plain',
-			url: `${SITE_URL}/llms-full.txt`,
-			tags: ['llms.txt', 'markdown', 'full-text'],
-			representativeQueries: [
-				'Which booking engines does Jasper Kooij integrate?',
-				'What services does Jasper Kooij offer?',
-				'Which technologies does Jasper Kooij work with?'
-			]
-		},
 		{
 			identifier: `urn:air:${DOMAIN}:webmcp-tools`,
 			displayName: 'WebMCP tools on the homepage',
