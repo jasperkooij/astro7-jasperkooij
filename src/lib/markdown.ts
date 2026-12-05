@@ -23,7 +23,16 @@ async function blokToMarkdown(blok: Blok): Promise<string> {
 			return parts.filter(Boolean).join('\n\n');
 		}
 		case 'hero':
-			return [blok.greeting, `# ${blok.name}`, blok.tagline].filter(Boolean).join('\n\n');
+			return [
+				hasImage(blok.photo)
+					? `![${blok.photo.alt ?? blok.name}](${imageUrl(blok.photo.filename, 800)})`
+					: '',
+				blok.greeting,
+				`# ${blok.name}`,
+				blok.tagline
+			]
+				.filter(Boolean)
+				.join('\n\n');
 		case 'rich_text':
 			return richTextToMarkdown(blok.text);
 		case 'image':

@@ -1,4 +1,4 @@
-// Home page content, migrated 1:1 from the Builder.io "Home" entry (Dec 2026).
+// Home page content, migrated from the Builder.io "Home" entry (Dec 2026); photo moved into the hero.
 // `{ html }` values are converted to Storyblok richtext by setup.mjs.
 
 export const homeContent = ({ photo }) => ({
@@ -17,7 +17,8 @@ export const homeContent = ({ photo }) => ({
 					component: 'hero',
 					greeting: "👋 Hey, I'm",
 					name: 'Jasper Kooij',
-					tagline: 'Full Stack Developer | Technology Enthusiast'
+					tagline: 'Full Stack Developer | Technology Enthusiast',
+					photo
 				},
 				{
 					component: 'rich_text',
@@ -32,7 +33,6 @@ export const homeContent = ({ photo }) => ({
 						].join('')
 					}
 				},
-				{ component: 'image', image: photo, max_width: '600', priority: false },
 				{
 					component: 'rich_text',
 					size: 'large',

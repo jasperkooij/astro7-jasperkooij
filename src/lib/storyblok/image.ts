@@ -36,6 +36,34 @@ export function hasImage(
 	return Boolean(asset?.filename);
 }
 
+/**
+ * Square crop: centred on the asset's focus point when set in Storyblok,
+ * otherwise Storyblok's smart (face-aware) crop.
+ */
+export function squareUrl(
+	asset: SbAsset & { filename: string },
+	size: number,
+	format: 'avif' | 'webp' | 'jpeg',
+	quality = 70
+): string {
+	const filters = [
+		asset.focus ? `focal(${asset.focus})` : null,
+		`quality(${quality})`,
+		`format(${format})`
+	]
+		.filter(Boolean)
+		.join(':');
+	return `${asset.filename}/m/${size}x${size}${asset.focus ? '' : '/smart'}/filters:${filters}`;
+}
+
+export function squareSrcset(
+	asset: SbAsset & { filename: string },
+	sizes: number[],
+	format: 'avif' | 'webp' | 'jpeg'
+): string {
+	return sizes.map((s) => `${squareUrl(asset, s, format)} ${s}w`).join(', ');
+}
+
 /** 1200×630 crop for social cards. */
 export function ogImageUrl(asset: SbAsset & { filename: string }): string {
 	return `${asset.filename}/m/1200x630/smart/filters:quality(80):format(jpeg)`;

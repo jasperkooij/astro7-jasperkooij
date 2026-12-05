@@ -1,6 +1,7 @@
 ---
 import type { HeroBlok } from '../../lib/storyblok/types';
 import { editable } from '../../lib/storyblok/preview';
+import { hasImage, squareSrcset, squareUrl } from '../../lib/storyblok/image';
 
 interface Props {
 	blok: HeroBlok;
@@ -9,9 +10,30 @@ interface Props {
 const { blok } = Astro.props;
 // Split a leading emoji so it can be sized like the original design.
 const greeting = blok.greeting?.match(/^(\p{Extended_Pictographic}️?)\s*(.*)$/u);
+
+// Above the fold, so this is the LCP element: in the initial HTML, high fetch priority,
+// eager, fixed dimensions (no layout shift), small AVIF/WebP crops for 1×–3× screens.
+const photo = hasImage(blok.photo) ? blok.photo : null;
+const photoSizes = [160, 208, 320, 416, 624];
+const sizesAttr = '(min-width: 768px) 208px, 160px';
 ---
 
 <header class="flex flex-col" {...editable(blok)}>
+	{photo && (
+		<picture class="mx-auto mt-5">
+			<source type="image/avif" srcset={squareSrcset(photo, photoSizes, 'avif')} sizes={sizesAttr} />
+			<source type="image/webp" srcset={squareSrcset(photo, photoSizes, 'webp')} sizes={sizesAttr} />
+			<img
+				src={squareUrl(photo, 416, 'jpeg')}
+				alt={photo.alt || blok.name}
+				width="208"
+				height="208"
+				fetchpriority="high"
+				loading="eager"
+				class="ring-base-200 size-40 rounded-full object-cover shadow-lg ring-4 md:size-52"
+			/>
+		</picture>
+	)}
 	{blok.greeting && (
 		<p class="mt-5 text-center text-[32px] leading-normal">
 			{greeting ? (

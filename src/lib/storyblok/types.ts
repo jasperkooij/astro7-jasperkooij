@@ -48,6 +48,7 @@ export interface HeroBlok extends BlokBase {
 	greeting?: string;
 	name: string;
 	tagline?: string;
+	photo?: SbAsset;
 }
 
 export interface RichTextBlok extends BlokBase {

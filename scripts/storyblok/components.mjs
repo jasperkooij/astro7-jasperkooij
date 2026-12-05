@@ -138,7 +138,15 @@ export const components = [
 		schema: {
 			greeting: { type: 'text', display_name: 'Greeting', pos: 0 },
 			name: { type: 'text', display_name: 'Name (page heading)', required: true, pos: 1 },
-			tagline: { type: 'text', display_name: 'Tagline', pos: 2 }
+			tagline: { type: 'text', display_name: 'Tagline', pos: 2 },
+			photo: {
+				type: 'asset',
+				display_name: 'Photo',
+				description:
+					'Shown as a round portrait above the greeting and loaded first (it is the largest thing on screen). Set a focus point on the asset to control the crop.',
+				filetypes: ['images'],
+				pos: 3
+			}
 		}
 	},
 	{
