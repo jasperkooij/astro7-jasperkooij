@@ -7,7 +7,7 @@ Source for [jasperkooij.com](https://jasperkooij.com) — an Astro 7 site with c
 - [Astro 7](https://astro.build) with the [`@astrojs/cloudflare`](https://docs.astro.build/en/guides/integrations-guide/cloudflare/) adapter (Node 22.23.4+, see `.node-version`)
 - [Tailwind CSS v4](https://tailwindcss.com) (CSS-first config, `src/styles/global.css`) + [daisyUI](https://daisyui.com) (only the components in use)
 - [Storyblok](https://www.storyblok.com/) as the CMS. Every page is a story rendered by `src/pages/[...slug].astro`; stories are cached in the `CONTENT_CACHE` KV namespace (`src/lib/storyblok/api.ts`)
-- `POST /api/revalidate` — Storyblok webhook (HMAC-signed) that invalidates the KV cache when content is published
+- `POST /api/revalidate` — Storyblok webhook (secret via `?key=` or HMAC signature) that invalidates the KV cache when content is published
 
 ## Content model
 
@@ -70,7 +70,7 @@ Local dev reads `.env` (gitignored). The Worker reads these at runtime, so in Cl
 | :--- | :--- |
 | `STORYBLOK_PUBLIC_TOKEN` | Storyblok public access token (published content) |
 | `STORYBLOK_PREVIEW_TOKEN` | Storyblok preview token (drafts in the Visual Editor) |
-| `STORYBLOK_WEBHOOK_SECRET` | Shared secret for the Storyblok webhook signature |
+| `STORYBLOK_WEBHOOK_SECRET` | Shared secret for the Storyblok webhook (`?key=` on the free plan) |
 
 `STORYBLOK_MANAGEMENT_TOKEN` (personal access token) is only needed locally for `scripts/storyblok/setup.mjs`.
 

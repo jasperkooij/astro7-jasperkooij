@@ -17,7 +17,7 @@ branch a preview URL, and merging to `main` switches the live site — no DNS ch
 1. Add Worker secrets: `STORYBLOK_PUBLIC_TOKEN`, `STORYBLOK_PREVIEW_TOKEN`, `STORYBLOK_WEBHOOK_SECRET`
 2. Push the branch → test the preview URL (HTML, `Accept: text/markdown`, `/llms.txt`, `/sitemap-index.xml`)
 3. Storyblok → Settings → Visual Editor: preview URL = branch preview URL (later `https://jasperkooij.com/`)
-4. Storyblok → Settings → Webhooks: `https://jasperkooij.com/api/revalidate`, secret = `STORYBLOK_WEBHOOK_SECRET`,
-   triggers: story published / unpublished / deleted / moved
+4. Storyblok webhook: `node --env-file=.env scripts/storyblok/webhook.mjs` (free plan has no webhook
+   secrets, so the secret is passed as `?key=`)
 5. Merge to `main`, run PageSpeed Insights on the live URL
 6. Remove the old `WEBHOOK_SECRET` Worker secret, cancel Builder.io, revoke the Storyblok personal access token

@@ -25,16 +25,21 @@ function timingSafeEqual(a: string, b: string): boolean {
 
 /**
  * Storyblok webhook (story published / unpublished / deleted / moved).
- * Verifies Storyblok's `webhook-signature` (HMAC-SHA1 of the raw body) and
- * invalidates every cached story by bumping the KV cache version.
+ * Authenticated by Storyblok's `webhook-signature` (HMAC-SHA1 of the raw body, paid plans)
+ * or a `?key=` query parameter holding the same secret (Storyblok's free plan has no
+ * webhook secrets). Invalidates every cached story by bumping the KV cache version.
  */
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, url }) => {
 	const secret = (env as unknown as { STORYBLOK_WEBHOOK_SECRET?: string }).STORYBLOK_WEBHOOK_SECRET;
 	if (!secret) return new Response('Webhook secret not configured', { status: 500 });
 
 	const body = await request.text();
-	const signature = request.headers.get('webhook-signature') ?? '';
-	if (!timingSafeEqual(signature, await hmacSha1Hex(secret, body))) {
+	const signature = request.headers.get('webhook-signature');
+	const key = url.searchParams.get('key');
+	const authorized = signature
+		? timingSafeEqual(signature, await hmacSha1Hex(secret, body))
+		: key !== null && timingSafeEqual(key, secret);
+	if (!authorized) {
 		return new Response('Unauthorized', { status: 401 });
 	}
 
