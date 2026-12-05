@@ -1,0 +1,45 @@
+---
+import type { ImageBlok } from '../../lib/storyblok/types';
+import { editable } from '../../lib/storyblok/preview';
+import { assetSize, hasImage, imageUrl, responsiveWidths, srcset } from '../../lib/storyblok/image';
+
+interface Props {
+	blok: ImageBlok;
+}
+
+const { blok } = Astro.props;
+const asset = hasImage(blok.image) ? blok.image : null;
+const maxWidth = Number(blok.max_width) || 600;
+const intrinsic = asset ? assetSize(asset.filename) : null;
+const widths = responsiveWidths(maxWidth, intrinsic?.width);
+const displayWidth = Math.min(maxWidth, intrinsic?.width ?? maxWidth);
+const displayHeight = intrinsic
+	? Math.round((displayWidth * intrinsic.height) / intrinsic.width)
+	: undefined;
+// Card padding: 16px page gutter + up to 40px card padding + 20px section padding each side.
+const sizes = `(max-width: ${displayWidth + 152}px) calc(100vw - 72px), ${displayWidth}px`;
+---
+
+{asset && (
+	<figure class="p-5" {...editable(blok)}>
+		<div class="mt-5 w-full overflow-hidden" style={`max-width: ${maxWidth}px`}>
+			<picture>
+				<source type="image/avif" srcset={srcset(asset.filename, widths, 'avif')} sizes={sizes} />
+				<source type="image/webp" srcset={srcset(asset.filename, widths, 'webp')} sizes={sizes} />
+				<img
+					src={imageUrl(asset.filename, displayWidth, 'jpeg')}
+					alt={asset.alt ?? ''}
+					width={displayWidth}
+					height={displayHeight}
+					loading={blok.priority ? 'eager' : 'lazy'}
+					fetchpriority={blok.priority ? 'high' : undefined}
+					decoding="async"
+					class="h-auto w-full"
+				/>
+			</picture>
+		</div>
+		{asset.title && asset.title !== asset.alt && (
+			<figcaption class="sr-only">{asset.title}</figcaption>
+		)}
+	</figure>
+)}

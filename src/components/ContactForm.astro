@@ -1,5 +1,10 @@
 ---
-// Contact Form with Formspree integration
+// Contact form with Formspree integration (also exposed as a WebMCP form tool).
+interface Props {
+	heading?: string;
+}
+
+const { heading = "Let's Talk" } = Astro.props;
 ---
 
 <form
@@ -11,10 +16,12 @@
 	{...{
 		toolname: 'contact-jasper',
 		tooldescription:
-			"Send a message to Jasper Kooij through his contact form to inquire about web development work, collaboration, or general questions. Requires manual confirmation before sending."
+			'Send a message to Jasper Kooij through his contact form to inquire about web development work, collaboration, or general questions. Requires manual confirmation before sending.'
 	}}
 >
-	<h2 id="contact-heading" class="mb-4 text-center font-bold">Let's Talk</h2>
+	<h2 id="contact-heading" class="mb-4 text-center font-bold">
+		{heading}
+	</h2>
 
 	<!-- Name Field -->
 	<div class="form-control">
@@ -70,7 +77,9 @@
 					'Optional. A US-format phone number, e.g. (608) 555-1234 or +1 608-555-1234.'
 			}}
 		/>
-		<span id="phone-help" class="label-text-alt mt-1">Optional - U.S. format only</span>
+		<span id="phone-help" class="label-text-alt mt-1">
+			Optional - U.S. format only
+		</span>
 	</div>
 
 	<!-- Message Field -->
@@ -109,21 +118,34 @@
 			aria-describedby="verification-help"
 			autocomplete="off"
 			{...{
-				toolparamdescription:
-					'Anti-spam verification. The answer is 8 (four times 2).'
+				toolparamdescription: 'Anti-spam verification. The answer is 8 (four times 2).'
 			}}
 		/>
-		<span id="verification-help" class="label-text-alt mt-1">Anti-spam verification</span>
+		<span id="verification-help" class="label-text-alt mt-1">
+			Anti-spam verification
+		</span>
 	</div>
 
 	<!-- Error Message -->
-	<p id="error-message" class="text-error mt-4 hidden text-center" role="alert" aria-live="assertive"></p>
+	<p
+		id="error-message"
+		class="text-error mt-4 hidden text-center"
+		role="alert"
+		aria-live="assertive"
+	></p>
 
 	<!-- Success Message -->
-	<p id="success-message" class="text-success mt-4 hidden text-center" role="status" aria-live="polite"></p>
+	<p
+		id="success-message"
+		class="text-success mt-4 hidden text-center"
+		role="status"
+		aria-live="polite"
+	></p>
 
 	<!-- Submit Button -->
-	<button type="submit" class="btn btn-primary mt-6 w-full">Send Message</button>
+	<button type="submit" class="btn btn-primary mt-6 w-full">
+		Send Message
+	</button>
 </form>
 
 <script>
@@ -220,9 +242,5 @@
 		});
 	}
 
-	// Initialize on page load
 	setupContactForm();
-
-	// Re-initialize on navigation (for Astro View Transitions)
-	document.addEventListener('astro:page-load', setupContactForm);
 </script>

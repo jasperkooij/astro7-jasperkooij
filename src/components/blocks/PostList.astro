@@ -1,0 +1,51 @@
+---
+import type { PostListBlok } from '../../lib/storyblok/types';
+import { editable } from '../../lib/storyblok/preview';
+import { slugToPath } from '../../lib/storyblok/api';
+import { postsForList } from '../../lib/markdown';
+import { postDate } from '../../lib/seo';
+
+interface Props {
+	blok: PostListBlok;
+}
+
+const { blok } = Astro.props;
+const posts = await postsForList(blok.limit ? Number(blok.limit) : undefined);
+const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+---
+
+<section
+	class="mx-auto w-full max-w-3xl px-5 py-8"
+	aria-labelledby={blok.heading ? `posts-${blok._uid}` : undefined}
+	{...editable(blok)}
+>
+	{blok.heading && (
+		<h2 id={`posts-${blok._uid}`} class="mb-6 text-3xl font-bold">
+			{blok.heading}
+		</h2>
+	)}
+	{posts.length ? (
+		<ul class="flex flex-col gap-6">
+			{posts.map((post) => {
+				const date = postDate(post);
+				return (
+					<li>
+						<article>
+							<h3 class="text-xl font-semibold">
+								<a href={slugToPath(post.full_slug)} class="link link-hover">
+									{post.content.title}
+								</a>
+							</h3>
+							<time datetime={new Date(date).toISOString()} class="text-sm opacity-70">
+								{dateFormat.format(new Date(date))}
+							</time>
+							{post.content.excerpt && <p class="mt-2">{post.content.excerpt}</p>}
+						</article>
+					</li>
+				);
+			})}
+		</ul>
+	) : (
+		<p class="opacity-70">No posts yet.</p>
+	)}
+</section>

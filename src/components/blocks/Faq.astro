@@ -1,0 +1,36 @@
+---
+import type { FaqSectionBlok } from '../../lib/storyblok/types';
+import { editable } from '../../lib/storyblok/preview';
+
+interface Props {
+	blok: FaqSectionBlok;
+}
+
+const { blok } = Astro.props;
+const items = blok.items ?? [];
+---
+
+{items.length > 0 && (
+	<section class="py-12" id="faq" aria-labelledby="faq-heading" {...editable(blok)}>
+		<div class="container mx-auto max-w-3xl px-4">
+			<h2 id="faq-heading" class="mb-6 text-center text-3xl font-bold">
+				{blok.heading || 'Frequently Asked Questions'}
+			</h2>
+			<div class="join join-vertical w-full">
+				{items.map((item, i) => (
+					<details
+						class="collapse-arrow join-item border-base-300 bg-base-200 collapse border"
+						name="faq"
+						open={i === 0}
+						{...editable(item)}
+					>
+						<summary class="collapse-title font-semibold">{item.question}</summary>
+						<div class="collapse-content text-sm">
+							<p>{item.answer}</p>
+						</div>
+					</details>
+				))}
+			</div>
+		</div>
+	</section>
+)}

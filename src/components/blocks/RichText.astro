@@ -1,0 +1,23 @@
+---
+import type { RichTextBlok } from '../../lib/storyblok/types';
+import { editable } from '../../lib/storyblok/preview';
+import { richTextToHtml } from '../../lib/storyblok/richtext';
+
+interface Props {
+	blok: RichTextBlok;
+}
+
+const { blok } = Astro.props;
+const html = richTextToHtml(blok.text);
+---
+
+{html && (
+	<div
+		class:list={[
+			'rich-text mt-5 leading-normal',
+			blok.size === 'normal' ? 'text-lg' : 'text-[28px]'
+		]}
+		{...editable(blok)}
+		set:html={html}
+	/>
+)}

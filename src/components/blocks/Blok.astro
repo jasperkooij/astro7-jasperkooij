@@ -1,0 +1,28 @@
+---
+import type { Blok } from '../../lib/storyblok/types';
+import Section from './Section.astro';
+import Hero from './Hero.astro';
+import RichText from './RichText.astro';
+import Image from './Image.astro';
+import Faq from './Faq.astro';
+import ContactFormBlok from './ContactFormBlok.astro';
+import PostList from './PostList.astro';
+
+interface Props {
+	blok: Blok;
+}
+
+const { blok } = Astro.props;
+const components = {
+	section: Section,
+	hero: Hero,
+	rich_text: RichText,
+	image: Image,
+	faq_section: Faq,
+	contact_form: ContactFormBlok,
+	post_list: PostList
+} as const;
+const Component = components[blok.component as keyof typeof components] as any;
+---
+
+{Component && <Component blok={blok} />}

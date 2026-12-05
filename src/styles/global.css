@@ -1,10 +1,14 @@
-@import "tailwindcss";
-@plugin "@tailwindcss/forms";
-@plugin "@tailwindcss/typography";
-@plugin "daisyui" {
+@import 'tailwindcss';
+@plugin '@tailwindcss/forms';
+@plugin '@tailwindcss/typography';
+@plugin 'daisyui' {
 	themes:
 		light --default,
 		dark --prefersdark;
+	/* Only the components the site uses (keeps the stylesheet small for mobile). */
+	include:
+		properties, rootcolor, rootscrollgutter, rootscrolllock, scrollbar, svg, button, collapse,
+		input, join, label, link, navbar, textarea, toggle;
 }
 
 h1 {
@@ -34,8 +38,28 @@ body {
 	outline-offset: 2px;
 }
 
-/* Builder.io content styles */
-.builder-text > p:first-of-type,
-.builder-text > .builder-paragraph:first-of-type {
-	margin: 0;
+/* Storyblok rich text */
+.rich-text > * + * {
+	margin-top: 1em;
+}
+
+.rich-text a {
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+}
+
+.rich-text :is(ul, ol) {
+	padding-left: 1.25em;
+	list-style: revert;
+}
+
+/* Native cross-document view transitions (replaces Astro's ClientRouter, no JS). */
+@view-transition {
+	navigation: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	@view-transition {
+		navigation: none;
+	}
 }

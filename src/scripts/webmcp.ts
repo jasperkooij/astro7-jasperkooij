@@ -1,5 +1,3 @@
-import { faqs } from '../data/faqs';
-
 interface ModelContextTool {
 	name: string;
 	description: string;
@@ -12,10 +10,7 @@ interface ModelContextTool {
 }
 
 interface ModelContext {
-	registerTool(
-		tool: ModelContextTool,
-		options?: { signal?: AbortSignal }
-	): Promise<unknown>;
+	registerTool(tool: ModelContextTool, options?: { signal?: AbortSignal }): Promise<unknown>;
 }
 
 declare global {
@@ -54,11 +49,17 @@ function getModelContext(): ModelContext | undefined {
 	return undefined;
 }
 
+// FAQ content comes from Storyblok and is rendered in the #faq section.
 function faqAnswer(questionIncludes: string): string {
-	const match = faqs.find((faq) =>
-		faq.question.toLowerCase().includes(questionIncludes.toLowerCase())
-	);
-	return match?.answer ?? 'That information is not available on this page.';
+	const needle = questionIncludes.toLowerCase();
+	for (const item of document.querySelectorAll<HTMLDetailsElement>('#faq details')) {
+		const question = item.querySelector('summary')?.textContent ?? '';
+		if (question.toLowerCase().includes(needle)) {
+			const answer = item.querySelector('.collapse-content')?.textContent?.trim();
+			if (answer) return answer;
+		}
+	}
+	return 'That information is not available on this page.';
 }
 
 function getBio(): string {
@@ -124,8 +125,7 @@ async function registerTools() {
 	await modelContext.registerTool(
 		{
 			name: 'list-technologies',
-			description:
-				'List frontend, CMS, and deployment technologies Jasper Kooij specializes in.',
+			description: 'List frontend, CMS, and deployment technologies Jasper Kooij specializes in.',
 			inputSchema: emptyObjectSchema,
 			execute: () => faqAnswer('technologies'),
 			annotations: { readOnlyHint: true }
@@ -169,6 +169,6 @@ async function registerTools() {
 	);
 }
 
-document.addEventListener('astro:page-load', () => {
-	void registerTools();
-});
+void registerTools();
+
+export {};

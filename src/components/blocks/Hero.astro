@@ -1,0 +1,31 @@
+---
+import type { HeroBlok } from '../../lib/storyblok/types';
+import { editable } from '../../lib/storyblok/preview';
+
+interface Props {
+	blok: HeroBlok;
+}
+
+const { blok } = Astro.props;
+// Split a leading emoji so it can be sized like the original design.
+const greeting = blok.greeting?.match(/^(\p{Extended_Pictographic}️?)\s*(.*)$/u);
+---
+
+<header class="flex flex-col" {...editable(blok)}>
+	{blok.greeting && (
+		<p class="mt-5 text-center text-[32px] leading-normal">
+			{greeting ? (
+				<>
+					<span class="text-4xl" aria-hidden="true">
+						{greeting[1]}
+					</span>
+					&nbsp;{greeting[2]}
+				</>
+			) : (
+				blok.greeting
+			)}
+		</p>
+	)}
+	<h1 class="mx-auto mt-5 text-center leading-normal uppercase">{blok.name}</h1>
+	{blok.tagline && <p class="mt-5 text-center text-[22px] leading-normal">{blok.tagline}</p>}
+</header>

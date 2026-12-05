@@ -1,0 +1,70 @@
+---
+import type { PostContent, Story } from '../lib/storyblok/types';
+import { editable } from '../lib/storyblok/preview';
+import { assetSize, hasImage, imageUrl, responsiveWidths, srcset } from '../lib/storyblok/image';
+import { richTextToHtml } from '../lib/storyblok/richtext';
+import { postDate } from '../lib/seo';
+
+interface Props {
+	story: Story<PostContent>;
+}
+
+const { story } = Astro.props;
+const c = story.content;
+const published = new Date(postDate(story));
+const updated = story.published_at ? new Date(story.published_at) : null;
+const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+const cover = hasImage(c.cover) ? c.cover : null;
+const coverSize = cover ? assetSize(cover.filename) : null;
+const coverWidths = responsiveWidths(768, coverSize?.width);
+const coverHeight = coverSize ? Math.round((768 * coverSize.height) / coverSize.width) : undefined;
+---
+
+<article class="mx-auto max-w-3xl px-5 py-8" {...editable(c)}>
+	<header>
+		<p class="text-sm opacity-70">
+			<a href="/" class="link link-hover">
+				Home
+			</a>{' '}
+			/ <span>Blog</span>
+		</p>
+		<h1 class="mt-4 text-4xl leading-tight md:text-5xl">{c.title}</h1>
+		<p class="mt-4 text-sm opacity-70">
+			By{' '}
+			<a href="/#about" rel="author" class="link">
+				Jasper Kooij
+			</a>{' '}
+			·<time datetime={published.toISOString()}>{dateFormat.format(published)}</time>
+			{updated && updated.toISOString().slice(0, 10) !== published.toISOString().slice(0, 10) && (
+				<>
+					{' '}
+					· Updated <time datetime={updated.toISOString()}>{dateFormat.format(updated)}</time>
+				</>
+			)}
+		</p>
+		{c.excerpt && <p class="mt-6 text-xl leading-relaxed">{c.excerpt}</p>}
+	</header>
+	{cover && (
+		<picture>
+			<source
+				type="image/avif"
+				srcset={srcset(cover.filename, coverWidths, 'avif')}
+				sizes="(max-width: 808px) calc(100vw - 72px), 768px"
+			/>
+			<source
+				type="image/webp"
+				srcset={srcset(cover.filename, coverWidths, 'webp')}
+				sizes="(max-width: 808px) calc(100vw - 72px), 768px"
+			/>
+			<img
+				src={imageUrl(cover.filename, 768, 'jpeg')}
+				alt={cover.alt ?? ''}
+				width="768"
+				height={coverHeight}
+				fetchpriority="high"
+				class="mt-8 h-auto w-full rounded-lg"
+			/>
+		</picture>
+	)}
+	<div class="prose prose-lg mt-8 max-w-none" set:html={richTextToHtml(c.body)} />
+</article>

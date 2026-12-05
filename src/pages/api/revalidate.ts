@@ -1,44 +1,52 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
+import { bumpCacheVersion } from '../../lib/storyblok/api';
 
 export const prerender = false;
 
+async function hmacSha1Hex(secret: string, body: string): Promise<string> {
+	const key = await crypto.subtle.importKey(
+		'raw',
+		new TextEncoder().encode(secret),
+		{ name: 'HMAC', hash: 'SHA-1' },
+		false,
+		['sign']
+	);
+	const signature = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(body));
+	return [...new Uint8Array(signature)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function timingSafeEqual(a: string, b: string): boolean {
+	if (a.length !== b.length) return false;
+	let diff = 0;
+	for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+	return diff === 0;
+}
+
+/**
+ * Storyblok webhook (story published / unpublished / deleted / moved).
+ * Verifies Storyblok's `webhook-signature` (HMAC-SHA1 of the raw body) and
+ * invalidates every cached story by bumping the KV cache version.
+ */
 export const POST: APIRoute = async ({ request }) => {
-  // Verify webhook secret
-  const secret = request.headers.get('x-webhook-secret');
-  const expectedSecret = import.meta.env.WEBHOOK_SECRET;
+	const secret = (env as unknown as { STORYBLOK_WEBHOOK_SECRET?: string }).STORYBLOK_WEBHOOK_SECRET;
+	if (!secret) return new Response('Webhook secret not configured', { status: 500 });
 
-  if (!expectedSecret || secret !== expectedSecret) {
-    return new Response('Unauthorized', { status: 401 });
-  }
+	const body = await request.text();
+	const signature = request.headers.get('webhook-signature') ?? '';
+	if (!timingSafeEqual(signature, await hmacSha1Hex(secret, body))) {
+		return new Response('Unauthorized', { status: 401 });
+	}
 
-  const kv = (env as any).BUILDER_CACHE as KVNamespace | undefined;
+	let payload: { action?: string; full_slug?: string } = {};
+	try {
+		payload = JSON.parse(body);
+	} catch {
+		return new Response('Invalid JSON', { status: 400 });
+	}
 
-  if (!kv) {
-    return new Response('KV not available', { status: 500 });
-  }
+	const version = await bumpCacheVersion();
+	if (!version) return new Response('KV not available', { status: 500 });
 
-  try {
-    const body = (await request.json()) as any;
-
-    // Builder.io sends the content model and data in the webhook payload.
-    // Extract the URL path if provided, otherwise purge all known pages.
-    const urlPath = body?.newValue?.data?.url as string | undefined;
-
-    if (urlPath) {
-      await kv.delete(`builderContent:${urlPath}`);
-    } else {
-      // Purge common paths when no specific URL is provided
-      const paths = ['/', ...((body?.newValue?.data?.url ? [body.newValue.data.url] : []))];
-      await Promise.all(paths.map((p: string) => kv.delete(`builderContent:${p}`)));
-    }
-
-    return new Response(JSON.stringify({ revalidated: true }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  } catch (error) {
-    console.error('Revalidate error:', error);
-    return new Response('Invalid request body', { status: 400 });
-  }
+	return Response.json({ revalidated: true, action: payload.action, slug: payload.full_slug });
 };

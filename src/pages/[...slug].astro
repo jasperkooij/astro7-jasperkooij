@@ -2,54 +2,69 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
-import ContactForm from '../components/ContactForm.astro';
-import BuilderContentHybrid from '../components/BuilderContentHybrid.svelte';
-import BuilderContentStatic from '../components/BuilderContentStatic.astro';
-import { env } from 'cloudflare:workers';
-import { fetchBuilderContent } from '../utils/builderContent';
+import Blok from '../components/blocks/Blok.astro';
+import Post from '../components/Post.astro';
+import { getStory, pathToSlug } from '../lib/storyblok/api';
+import { isValidPreview } from '../lib/storyblok/preview';
+import { pageMeta, schemaGraph } from '../lib/seo';
+import { SITE_URL, site } from '../lib/site';
+import type { PostContent, Story } from '../lib/storyblok/types';
 
-// Disable prerendering for this dynamic route
 export const prerender = false;
 
-const apiKey = import.meta.env.PUBLIC_BUILDER_API_KEY ?? '';
-const urlPath = Astro.url.pathname || '/';
+const { pathname } = Astro.url;
+const preview = await isValidPreview(Astro.url);
 
-const title = 'Jasper Kooij - Full Stack Developer';
-const description = 'Director of Web Development';
+// One URL per page: no trailing slash, and the "home" story lives at "/".
+if (!preview) {
+	if (pathname !== '/' && pathname.endsWith('/')) {
+		return Astro.redirect(pathname.replace(/\/+$/, '') + Astro.url.search, 301);
+	}
+	if (pathname === '/home') return Astro.redirect('/', 301);
+}
 
-const kv = (env as any).BUILDER_CACHE;
-const builderContent = await fetchBuilderContent(apiKey, urlPath, kv);
+const story = await getStory(pathToSlug(pathname), { draft: preview });
 
-if (!builderContent) {
+if (!story) {
 	Astro.response.status = 404;
 	Astro.response.statusText = 'Not Found';
 }
 
-const dateModified = builderContent?.lastUpdated
-	? new Date(builderContent.lastUpdated).toISOString()
-	: undefined;
-const isBuilderPreview =
-	Astro.url.searchParams.has('builder.preview') ||
-	Astro.url.searchParams.has('__builder_editing__');
+const meta = story
+	? pageMeta(story)
+	: {
+			title: `Page not found - ${site.name}`,
+			description: 'The page you are looking for does not exist.',
+			canonical: `${SITE_URL}${pathname}`,
+			image: `${SITE_URL}/og-image.png`,
+			imageAlt: site.name,
+			noindex: true,
+			type: 'website' as const
+		};
+const schema = story ? schemaGraph(story, meta) : undefined;
+const content = story?.content;
 ---
 
-<BaseLayout title={title} description={description} dateModified={dateModified}>
+<BaseLayout meta={meta} schema={schema} preview={preview}>
 	<Navbar />
 	<div class="flex min-h-screen items-center justify-center px-4 py-10">
 		<div class="bg-base-100 text-base-content w-full max-w-6xl rounded-xl shadow-lg sm:p-10 md:p-6">
 			<main>
-				{isBuilderPreview ? (
-					<BuilderContentHybrid client:only="svelte" apiKey={apiKey} model="page" urlPath={urlPath} initialContent={builderContent} />
-				) : (
-					<BuilderContentStatic content={builderContent} />
-				)}
-
-				<!-- Contact Form Section -->
-				<section class="py-12">
-					<div class="container mx-auto px-4" id="contact">
-						<ContactForm />
+				{!content ? (
+					<div class="py-12 text-center">
+						<h1>Page not found</h1>
+						<p class="mt-4">The page you're looking for doesn't exist.</p>
+						<p class="mt-6">
+							<a href="/" class="btn btn-primary">
+								Go to the home page
+							</a>
+						</p>
 					</div>
-				</section>
+				) : content.component === 'post' ? (
+					<Post story={story as Story<PostContent>} />
+				) : (
+					(content.body ?? []).map((blok) => <Blok blok={blok} />)
+				)}
 			</main>
 		</div>
 	</div>

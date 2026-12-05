@@ -1,0 +1,17 @@
+---
+import type { SectionBlok } from '../../lib/storyblok/types';
+import { editable } from '../../lib/storyblok/preview';
+import Blok from './Blok.astro';
+
+interface Props {
+	blok: SectionBlok;
+}
+
+const { blok } = Astro.props;
+---
+
+<section id={blok.anchor_id || undefined} class="mx-auto flex flex-col p-5" {...editable(blok)}>
+	{(blok.body ?? []).map((child) => (
+		<Blok blok={child} />
+	))}
+</section>
