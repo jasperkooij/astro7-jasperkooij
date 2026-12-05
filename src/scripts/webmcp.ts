@@ -34,7 +34,7 @@ const BOOKING_ENGINES = [
 	'Rezdy'
 ] as const;
 
-const SECTIONS = ['about', 'contact', 'faq'] as const;
+const SECTIONS = ['about', 'services', 'contact', 'faq'] as const;
 type SectionId = (typeof SECTIONS)[number];
 
 let registration: AbortController | null = null;
@@ -63,8 +63,12 @@ function faqAnswer(questionIncludes: string): string {
 }
 
 function getBio(): string {
-	const about = document.getElementById('about');
-	const fromPage = about?.innerText?.replace(/\s+/g, ' ').trim();
+	// The intro text only (not the hero's buttons, badges or stats).
+	const fromPage = [...document.querySelectorAll<HTMLElement>('#about .rich-text')]
+		.map((el) => el.innerText)
+		.join(' ')
+		.replace(/\s+/g, ' ')
+		.trim();
 	if (fromPage && fromPage.length > 40) return fromPage;
 	return BIO_FALLBACK;
 }
@@ -150,14 +154,14 @@ async function registerTools() {
 		{
 			name: 'scroll-to-section',
 			description:
-				'Scroll this page to a section so the visitor can see it: about, contact, or faq.',
+				'Scroll this page to a section so the visitor can see it: about, services, contact, or faq.',
 			inputSchema: {
 				type: 'object',
 				properties: {
 					section: {
 						type: 'string',
 						enum: [...SECTIONS],
-						description: 'Target section id: about, contact, or faq.'
+						description: 'Target section id: about, services, contact, or faq.'
 					}
 				},
 				required: ['section'],

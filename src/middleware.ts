@@ -5,6 +5,16 @@ import { storyToMarkdown } from './lib/markdown';
 
 const HTML_CACHE = 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400';
 
+/** RFC 8288 Link header: points agents to the machine-readable versions of a page and the site. */
+function discoveryLinks(pathname: string): string {
+	return [
+		`<${new URL(pathname, 'https://jasperkooij.com')}>; rel="alternate"; type="text/markdown"`,
+		'</llms.txt>; rel="describedby"; type="text/plain"',
+		'</sitemap-index.xml>; rel="sitemap"; type="application/xml"',
+		'</.well-known/ai-catalog.json>; rel="ai-catalog"; type="application/json"'
+	].join(', ');
+}
+
 function securityHeaders(headers: Headers, framedByStoryblok: boolean) {
 	headers.set('X-Content-Type-Options', 'nosniff');
 	headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -65,6 +75,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 			response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 		} else if (response.status === 200) {
 			response.headers.set('Cache-Control', HTML_CACHE);
+			if (isPagePath(url.pathname)) response.headers.set('Link', discoveryLinks(url.pathname));
 		} else {
 			response.headers.set('Cache-Control', 'public, max-age=60');
 		}

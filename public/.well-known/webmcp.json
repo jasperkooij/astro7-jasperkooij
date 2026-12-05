@@ -27,14 +27,14 @@
     },
     {
       "name": "scroll-to-section",
-      "description": "Scroll this page to a section so the visitor can see it: about, contact, or faq.",
+      "description": "Scroll this page to a section so the visitor can see it: about, services, contact, or faq.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "section": {
             "type": "string",
-            "enum": ["about", "contact", "faq"],
-            "description": "Target section id: about, contact, or faq."
+            "enum": ["about", "services", "contact", "faq"],
+            "description": "Target section id: about, services, contact, or faq."
           }
         },
         "required": ["section"],
