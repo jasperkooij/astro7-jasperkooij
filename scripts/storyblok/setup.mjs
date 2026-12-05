@@ -1,13 +1,14 @@
 // One-off / re-runnable setup of the Storyblok space:
-//   node --env-file=.env scripts/storyblok/setup.mjs [--content]
+//   node --env-file=.env scripts/storyblok/setup.mjs [--content [--draft]]
 //
 // Always: creates/updates the blocks in components.mjs and deletes the 2022 demo blocks.
 // --content: also uploads the profile photo (once) and overwrites + publishes the Home story
-//            with the content migrated from Builder.io.
+//            with the seed content in home-content.mjs.
+// --draft:   with --content, save the Home story as a draft instead of publishing it
+//            (review it in the Visual Editor, publish from Storyblok).
 //
 // Needs STORYBLOK_MANAGEMENT_TOKEN (personal access token) in .env.
 
-import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { htmlToStoryblokRichtext } from '@storyblok/richtext/html-parser';
 import { components, obsoleteComponents } from './components.mjs';
@@ -134,12 +135,15 @@ async function syncHome(photo) {
 	const content = hydrate(homeContent({ photo: assetField(photo) }));
 
 	const story = { name: 'Home', slug: 'home', path: '/', content };
+	const draft = process.argv.includes('--draft');
+	const body = draft ? { story } : { story, publish: 1 };
+	const state = draft ? 'draft' : 'published';
 	if (home) {
-		await api(`/stories/${home.id}`, { method: 'PUT', body: { story, publish: 1 } });
-		console.log(`updated story  home (published)`);
+		await api(`/stories/${home.id}`, { method: 'PUT', body });
+		console.log(`updated story  home (${state})`);
 	} else {
-		await api('/stories', { method: 'POST', body: { story, publish: 1 } });
-		console.log(`created story  home (published)`);
+		await api('/stories', { method: 'POST', body });
+		console.log(`created story  home (${state})`);
 	}
 }
 

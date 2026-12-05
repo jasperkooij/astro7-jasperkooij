@@ -1,0 +1,40 @@
+---
+import type { CardGridBlok } from '../../lib/storyblok/types';
+import { editable } from '../../lib/storyblok/preview';
+import Icon from '../Icon.astro';
+import Badges from '../Badges.astro';
+
+interface Props {
+	blok: CardGridBlok;
+}
+
+const { blok } = Astro.props;
+const items = (blok.items ?? []).filter((i) => i.title);
+const headingId = `cards-${blok._uid}`;
+---
+
+{items.length > 0 && (
+	<section class="mt-12" aria-labelledby={blok.heading ? headingId : undefined} {...editable(blok)}>
+		{blok.heading && (
+			<h2 id={headingId} class="mb-6 text-center text-3xl font-bold">
+				{blok.heading}
+			</h2>
+		)}
+		<div class="grid gap-6 md:grid-cols-2">
+			{items.map((card) => (
+				<article class="card bg-base-100 shadow-md" {...editable(card)}>
+					<div class="card-body">
+						{card.icon && (
+							<span class="bg-primary/10 text-primary mb-2 grid size-12 place-items-center rounded-box">
+								<Icon name={card.icon} />
+							</span>
+						)}
+						<h3 class="card-title text-xl">{card.title}</h3>
+						{card.text && <p class="text-lg leading-relaxed">{card.text}</p>}
+						<Badges items={card.badges} label={`${card.title}: tools and topics`} class="mt-3" />
+					</div>
+				</article>
+			))}
+		</div>
+	</section>
+)}

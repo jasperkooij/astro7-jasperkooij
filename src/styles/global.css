@@ -7,8 +7,13 @@
 		dark --prefersdark;
 	/* Only the components the site uses (keeps the stylesheet small for mobile). */
 	include:
-		properties, rootcolor, rootscrollgutter, rootscrolllock, scrollbar, svg, button, collapse,
-		input, join, label, link, navbar, textarea, toggle;
+		properties, rootcolor, rootscrollgutter, rootscrolllock, scrollbar, svg, alert, badge, button,
+		card, collapse, fieldset, input, join, label, link, loading, navbar, stat, swap, textarea, validator;
+}
+
+html {
+	/* Keep anchor targets (/#contact) clear of the sticky navbar. */
+	scroll-padding-top: 5rem;
 }
 
 h1 {

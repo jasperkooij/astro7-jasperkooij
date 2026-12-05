@@ -7,6 +7,8 @@ import Image from './Image.astro';
 import Faq from './Faq.astro';
 import ContactFormBlok from './ContactFormBlok.astro';
 import PostList from './PostList.astro';
+import Stats from './Stats.astro';
+import CardGrid from './CardGrid.astro';
 
 interface Props {
 	blok: Blok;
@@ -20,7 +22,9 @@ const components = {
 	image: Image,
 	faq_section: Faq,
 	contact_form: ContactFormBlok,
-	post_list: PostList
+	post_list: PostList,
+	stats: Stats,
+	card_grid: CardGrid
 } as const;
 const Component = components[blok.component as keyof typeof components] as any;
 ---

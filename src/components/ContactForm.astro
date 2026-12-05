@@ -23,128 +23,133 @@ const { heading = "Let's Talk" } = Astro.props;
 		{heading}
 	</h2>
 
-	<!-- Name Field -->
-	<div class="form-control">
-		<label class="label" for="name">
-			<span class="label-text">Name:</span>
-		</label>
-		<input
-			type="text"
-			id="name"
-			name="name"
-			required
-			placeholder="Enter your name"
-			class="input input-bordered w-full"
-			aria-required="true"
-			autocomplete="name"
-			{...{ toolparamdescription: "The sender's full name." }}
-		/>
-	</div>
+	<fieldset class="fieldset gap-0">
+		<legend class="sr-only">Your details and message</legend>
 
-	<!-- Email Field -->
-	<div class="form-control mt-4">
-		<label class="label" for="email">
-			<span class="label-text">Email:</span>
-		</label>
-		<input
-			type="email"
-			id="email"
-			name="email"
-			required
-			placeholder="Enter your email"
-			class="input input-bordered w-full"
-			aria-required="true"
-			autocomplete="email"
-			{...{ toolparamdescription: "The sender's email address, so Jasper can reply." }}
-		/>
-	</div>
+		<!-- Name -->
+		<div>
+			<label class="floating-label validator mt-2">
+				<span>Name</span>
+				<input
+					type="text"
+					id="name"
+					name="name"
+					required
+					minlength="2"
+					placeholder="Name"
+					class="input validator w-full"
+					aria-describedby="name-hint"
+					autocomplete="name"
+					{...{ toolparamdescription: "The sender's full name." }}
+				/>
+			</label>
+			<p id="name-hint" class="validator-hint">
+				Please enter your name.
+			</p>
+		</div>
 
-	<!-- Phone Number Field -->
-	<div class="form-control mt-4">
-		<label class="label" for="phone">
-			<span class="label-text">Phone Number:</span>
-		</label>
-		<input
-			type="tel"
-			id="phone"
-			name="phone"
-			placeholder="Enter your phone number (e.g., +1 123-456-7890)"
-			class="input input-bordered w-full"
-			aria-describedby="phone-help"
-			autocomplete="tel"
-			{...{
-				toolparamdescription:
-					'Optional. A US-format phone number, e.g. (608) 555-1234 or +1 608-555-1234.'
-			}}
-		/>
-		<span id="phone-help" class="label-text-alt mt-1">
-			Optional - U.S. format only
-		</span>
-	</div>
+		<!-- Email -->
+		<div>
+			<label class="floating-label validator">
+				<span>Email</span>
+				<input
+					type="email"
+					id="email"
+					name="email"
+					required
+					placeholder="Email"
+					class="input validator w-full"
+					aria-describedby="email-hint"
+					autocomplete="email"
+					{...{ toolparamdescription: "The sender's email address, so Jasper can reply." }}
+				/>
+			</label>
+			<p id="email-hint" class="validator-hint">
+				Please enter a valid email address.
+			</p>
+		</div>
 
-	<!-- Message Field -->
-	<div class="form-control mt-4">
-		<label class="label" for="message">
-			<span class="label-text">Message:</span>
-		</label>
-		<textarea
-			id="message"
-			name="message"
-			required
-			placeholder="Enter your message"
-			class="textarea textarea-bordered w-full"
-			aria-required="true"
-			rows="5"
-			{...{
-				toolparamdescription:
-					'The message to send to Jasper: describe the inquiry, project, or question.'
-			}}
-		></textarea>
-	</div>
+		<!-- Phone (optional) -->
+		<div>
+			<label class="floating-label validator">
+				<span>Phone (optional)</span>
+				<input
+					type="tel"
+					id="phone"
+					name="phone"
+					placeholder="Phone (optional)"
+					pattern="(\+1\s?)?(\([0-9]{3}\)|[0-9]{3})[\-.\s]?[0-9]{3}[\-.\s]?[0-9]{4}"
+					class="input validator w-full"
+					aria-describedby="phone-hint"
+					autocomplete="tel"
+					{...{
+						toolparamdescription:
+							'Optional. A US-format phone number, e.g. (608) 555-1234 or +1 608-555-1234.'
+					}}
+				/>
+			</label>
+			<p id="phone-hint" class="validator-hint">
+				U.S. format, e.g. (608) 555-1234.
+			</p>
+		</div>
 
-	<!-- Verification Question -->
-	<div class="form-control mt-4">
-		<label class="label" for="verification">
-			<span class="label-text">How much is four times 2?</span>
-		</label>
-		<input
-			type="text"
-			id="verification"
-			name="verification"
-			required
-			placeholder="Enter your answer"
-			class="input input-bordered w-full"
-			aria-required="true"
-			aria-describedby="verification-help"
-			autocomplete="off"
-			{...{
-				toolparamdescription: 'Anti-spam verification. The answer is 8 (four times 2).'
-			}}
-		/>
-		<span id="verification-help" class="label-text-alt mt-1">
-			Anti-spam verification
-		</span>
-	</div>
+		<!-- Message -->
+		<div>
+			<label class="floating-label validator">
+				<span>Message</span>
+				<textarea
+					id="message"
+					name="message"
+					required
+					minlength="10"
+					placeholder="Message"
+					class="textarea validator w-full"
+					aria-describedby="message-hint"
+					rows="5"
+					{...{
+						toolparamdescription:
+							'The message to send to Jasper: describe the inquiry, project, or question.'
+					}}
+				></textarea>
+			</label>
+			<p id="message-hint" class="validator-hint">
+				Please write a short message (10+ characters).
+			</p>
+		</div>
 
-	<!-- Error Message -->
-	<p
-		id="error-message"
-		class="text-error mt-4 hidden text-center"
-		role="alert"
-		aria-live="assertive"
-	></p>
+		<!-- Verification -->
+		<div>
+			<label class="floating-label validator">
+				<span>How much is four times 2?</span>
+				<input
+					type="text"
+					id="verification"
+					name="verification"
+					required
+					inputmode="numeric"
+					pattern="\s*8\s*"
+					placeholder="How much is four times 2?"
+					class="input validator w-full"
+					aria-describedby="verification-hint"
+					autocomplete="off"
+					{...{
+						toolparamdescription: 'Anti-spam verification. The answer is 8 (four times 2).'
+					}}
+				/>
+			</label>
+			<p id="verification-hint" class="validator-hint">
+				Anti-spam check: answer with a number.
+			</p>
+		</div>
+	</fieldset>
 
-	<!-- Success Message -->
-	<p
-		id="success-message"
-		class="text-success mt-4 hidden text-center"
-		role="status"
-		aria-live="polite"
-	></p>
+	<!-- Result -->
+	<div id="error-message" class="alert alert-error alert-soft mt-4 hidden" role="alert"></div>
+	<div id="success-message" class="alert alert-success alert-soft mt-4 hidden" role="status"></div>
 
-	<!-- Submit Button -->
 	<button type="submit" class="btn btn-primary mt-6 w-full">
-		Send Message
+		<span class="loading loading-spinner loading-sm hidden" aria-hidden="true"></span>
+		<span class="submit-label">Send Message</span>
 	</button>
 </form>
 
@@ -171,6 +176,11 @@ const { heading = "Let's Talk" } = Astro.props;
 			respondWith?: (response: Promise<string>) => void;
 		};
 
+		// Once a field is edited, the CSS :user-valid / :user-invalid states take over again.
+		form.addEventListener('input', (evt) => {
+			(evt.target as HTMLElement).removeAttribute('aria-invalid');
+		});
+
 		form.addEventListener('submit', async (evt) => {
 			const e = evt as AgenticSubmitEvent;
 			e.preventDefault();
@@ -178,6 +188,23 @@ const { heading = "Let's Talk" } = Astro.props;
 			// Hide previous messages
 			errorEl.classList.add('hidden');
 			successEl.classList.add('hidden');
+
+			// The form has novalidate (so agents get a response instead of a browser bubble):
+			// check the constraints here and point at the first field that needs attention.
+			if (!form.checkValidity()) {
+				const fields = form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(':invalid');
+				fields.forEach((field) => field.setAttribute('aria-invalid', 'true'));
+				const invalid = fields[0];
+				const message = 'Please check the highlighted fields.';
+				errorEl.textContent = message;
+				errorEl.classList.remove('hidden');
+				if (e.agentInvoked) {
+					e.respondWith?.(Promise.resolve(`Submission failed: ${message} (${invalid?.name})`));
+				} else {
+					invalid?.focus();
+				}
+				return;
+			}
 
 			// Get form data
 			const formData = new FormData(form);
@@ -203,6 +230,17 @@ const { heading = "Let's Talk" } = Astro.props;
 			}
 
 			// Submit to Formspree
+			const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+			const spinner = submitBtn?.querySelector('.loading');
+			const label = submitBtn?.querySelector('.submit-label');
+			const setSending = (sending: boolean) => {
+				if (!submitBtn) return;
+				submitBtn.disabled = sending;
+				spinner?.classList.toggle('hidden', !sending);
+				if (label) label.textContent = sending ? 'Sending…' : 'Send Message';
+			};
+			setSending(true);
+
 			const submitPromise = (async () => {
 				try {
 					const response = await fetch(formspreeUrl, {
@@ -231,6 +269,8 @@ const { heading = "Let's Talk" } = Astro.props;
 					errorEl.textContent = message;
 					errorEl.classList.remove('hidden');
 					return `Submission failed: ${message}`;
+				} finally {
+					setSending(false);
 				}
 			})();
 

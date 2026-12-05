@@ -2,6 +2,8 @@
 import type { HeroBlok } from '../../lib/storyblok/types';
 import { editable } from '../../lib/storyblok/preview';
 import { hasImage, squareSrcset, squareUrl } from '../../lib/storyblok/image';
+import Button from './Button.astro';
+import Badges from '../Badges.astro';
 
 interface Props {
 	blok: HeroBlok;
@@ -21,8 +23,16 @@ const sizesAttr = '(min-width: 768px) 208px, 160px';
 <header class="flex flex-col" {...editable(blok)}>
 	{photo && (
 		<picture class="mx-auto mt-5">
-			<source type="image/avif" srcset={squareSrcset(photo, photoSizes, 'avif')} sizes={sizesAttr} />
-			<source type="image/webp" srcset={squareSrcset(photo, photoSizes, 'webp')} sizes={sizesAttr} />
+			<source
+				type="image/avif"
+				srcset={squareSrcset(photo, photoSizes, 'avif')}
+				sizes={sizesAttr}
+			/>
+			<source
+				type="image/webp"
+				srcset={squareSrcset(photo, photoSizes, 'webp')}
+				sizes={sizesAttr}
+			/>
 			<img
 				src={squareUrl(photo, 416, 'jpeg')}
 				alt={photo.alt || blok.name}
@@ -50,4 +60,12 @@ const sizesAttr = '(min-width: 768px) 208px, 160px';
 	)}
 	<h1 class="mx-auto mt-5 text-center leading-normal uppercase">{blok.name}</h1>
 	{blok.tagline && <p class="mt-5 text-center text-[22px] leading-normal">{blok.tagline}</p>}
+	{blok.buttons?.length ? (
+		<div class="mt-8 flex flex-wrap justify-center gap-3">
+			{blok.buttons.map((button) => (
+				<Button blok={button} />
+			))}
+		</div>
+	) : null}
+	<Badges items={blok.badges} label="Main technologies" class="mt-8 justify-center" />
 </header>

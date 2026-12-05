@@ -1,0 +1,28 @@
+---
+import type { StatsBlok } from '../../lib/storyblok/types';
+import { editable } from '../../lib/storyblok/preview';
+
+interface Props {
+	blok: StatsBlok;
+}
+
+const { blok } = Astro.props;
+const items = (blok.items ?? []).filter((i) => i.value && i.label);
+---
+
+{items.length > 0 && (
+	<dl
+		class="stats stats-vertical sm:stats-horizontal bg-base-100 mx-auto mt-10 w-full shadow-md"
+		{...editable(blok)}
+	>
+		{items.map((item) => (
+			<div class="stat place-items-center text-center" {...editable(item)}>
+				<dt class="stat-title order-2 text-base whitespace-normal">{item.label}</dt>
+				<dd class="stat-value text-primary order-1">{item.value}</dd>
+				{item.description && (
+					<dd class="stat-desc order-3 whitespace-normal">{item.description}</dd>
+				)}
+			</div>
+		))}
+	</dl>
+)}

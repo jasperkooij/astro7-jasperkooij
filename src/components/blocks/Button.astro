@@ -1,0 +1,29 @@
+---
+import type { ButtonBlok } from '../../lib/storyblok/types';
+import { editable } from '../../lib/storyblok/preview';
+import { isExternalHref, multilinkHref } from '../../lib/storyblok/links';
+
+interface Props {
+	blok: ButtonBlok;
+}
+
+const { blok } = Astro.props;
+const href = multilinkHref(blok.link);
+const external = isExternalHref(href) || blok.link?.target === '_blank';
+const variant = {
+	primary: 'btn-primary',
+	outline: 'btn-outline',
+	ghost: 'btn-ghost'
+}[blok.variant ?? 'primary'];
+---
+
+{href && blok.label && (
+	<a
+		href={href}
+		class:list={['btn', variant]}
+		{...(external ? { target: '_blank', rel: 'noopener' } : {})}
+		{...editable(blok)}
+	>
+		{blok.label}
+	</a>
+)}

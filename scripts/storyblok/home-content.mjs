@@ -1,4 +1,5 @@
-// Home page content, migrated from the Builder.io "Home" entry (Dec 2026); photo moved into the hero.
+// Home page seed content, migrated from the Builder.io "Home" entry (Dec 2026), then reworked
+// into hero buttons/badges, stats and service cards (design round 1).
 // `{ html }` values are converted to Storyblok richtext by setup.mjs.
 
 export const homeContent = ({ photo }) => ({
@@ -18,19 +19,109 @@ export const homeContent = ({ photo }) => ({
 					greeting: "👋 Hey, I'm",
 					name: 'Jasper Kooij',
 					tagline: 'Full Stack Developer | Technology Enthusiast',
-					photo
+					photo,
+					buttons: [
+						{
+							component: 'button',
+							label: 'Get in touch',
+							variant: 'primary',
+							link: {
+								fieldtype: 'multilink',
+								linktype: 'url',
+								url: '/#contact',
+								cached_url: '/#contact'
+							}
+						},
+						{
+							component: 'button',
+							label: 'LinkedIn',
+							variant: 'outline',
+							link: {
+								fieldtype: 'multilink',
+								linktype: 'url',
+								url: 'https://www.linkedin.com/in/jasperkooij/',
+								cached_url: 'https://www.linkedin.com/in/jasperkooij/',
+								target: '_blank'
+							}
+						}
+					],
+					badges: 'Astro, Svelte, React, WordPress, Cloudflare'
 				},
 				{
 					component: 'rich_text',
 					size: 'large',
 					text: {
-						html: [
-							'<p>Hi, I’m Jasper Kooij—a full-stack developer and technical team leader with over 25 years at the forefront of web innovation and digital transformation. I specialize in building high-performing websites and orchestrating cross-functional teams, always adopting the latest technologies such as WordPress (Bricks Builder, Oxygen Builder), Svelte, React, Qwik, Builder.io and Craft CMS.</p>',
-							'<p>My track record includes integrating leading booking engines—Ventrata, Roller, Peek Pro, FareHarbor, Galaxy Connect, Rezdy, and more—for hotels, tours, and attraction operators, delivering seamless reservation experiences backed by robust API and GraphQL solutions. I leverage deployment platforms like Vercel, AWS, Netlify, and Cloudflare for both performance and real-time analytics, ensuring reliability and actionable insights.</p>',
-							'<p>With hands-on proficiency in website performance, Core Web Vitals optimization, and conversion-oriented analytics, I blend agile project management, mentorship, and technical leadership to align teams and drive successful outcomes. My toolbox spans advanced SEO, A/B testing, automation, and cloud-based tracking solutions.</p>',
-							'<p>A lifelong learner, I continue to explore new technologies—including AI solutions—to propel web development and maximize team productivity for travel, hospitality, and tourism clients.</p>',
-							'<p>With a background in <strong>system design</strong> and <strong>project management</strong>, I’ve had the privilege of leading talented teams to develop impactful digital solutions. My natural curiosity for emerging technologies and trends keeps me inspired and forward-thinking in my approach.</p>'
-						].join('')
+						html: '<p>Hi, I’m Jasper Kooij—a full-stack developer and technical team leader with over 25 years at the forefront of web innovation and digital transformation. I build high-performing websites and lead cross-functional teams for travel, hospitality, and tourism clients.</p>'
+					}
+				},
+				{
+					component: 'stats',
+					items: [
+						{ component: 'stat', value: '25+', label: 'Years building for the web' },
+						{
+							component: 'stat',
+							value: '6+',
+							label: 'Booking engines integrated',
+							description: 'Ventrata, FareHarbor, Rezdy and more'
+						},
+						{
+							component: 'stat',
+							value: '100',
+							label: 'PageSpeed score',
+							description: 'This site, mobile and desktop'
+						}
+					]
+				}
+			]
+		},
+		{
+			component: 'section',
+			anchor_id: 'services',
+			body: [
+				{
+					component: 'card_grid',
+					heading: 'What I do',
+					items: [
+						{
+							component: 'card',
+							icon: 'code',
+							title: 'Web development',
+							text: 'High-performing websites, always on the latest technologies: from WordPress with Bricks and Oxygen Builder to Svelte, React, Qwik, Astro and headless CMSs.',
+							badges: 'WordPress, Svelte, React, Qwik, Astro, Storyblok, Builder.io, Craft CMS'
+						},
+						{
+							component: 'card',
+							icon: 'calendar',
+							title: 'Booking engine integration',
+							text: 'Seamless reservation experiences for hotels, tours, and attraction operators, backed by robust API and GraphQL solutions.',
+							badges: 'Ventrata, Roller, Peek Pro, FareHarbor, Galaxy Connect, Rezdy'
+						},
+						{
+							component: 'card',
+							icon: 'gauge',
+							title: 'Performance & SEO',
+							text: 'Core Web Vitals optimization, advanced SEO, A/B testing, automation, and cloud-based tracking, deployed on platforms built for speed and real-time analytics.',
+							badges: 'Core Web Vitals, SEO, A/B testing, Vercel, AWS, Netlify, Cloudflare'
+						},
+						{
+							component: 'card',
+							icon: 'users',
+							title: 'Technical leadership',
+							text: 'Agile project management, system design, and mentorship that align teams and drive successful outcomes.',
+							badges: 'Agile, System design, Project management, Mentorship'
+						}
+					]
+				}
+			]
+		},
+		{
+			component: 'section',
+			body: [
+				{
+					component: 'rich_text',
+					size: 'large',
+					text: {
+						html: '<p>A lifelong learner, I continue to explore new technologies—including AI solutions—to propel web development and maximize team productivity. My natural curiosity for emerging technologies and trends keeps me inspired and forward-thinking in my approach.</p>'
 					}
 				},
 				{

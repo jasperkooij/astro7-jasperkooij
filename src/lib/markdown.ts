@@ -2,6 +2,7 @@ import type { Blok, PostContent, Story } from './storyblok/types';
 import { getAllStories, isIndexable, slugToPath } from './storyblok/api';
 import { hasImage, imageUrl } from './storyblok/image';
 import { richTextToMarkdown } from './storyblok/richtext';
+import { multilinkHref, splitList } from './storyblok/links';
 import { pageMeta, postDate, storyTitle } from './seo';
 import { SITE_URL } from './site';
 
@@ -29,7 +30,16 @@ async function blokToMarkdown(blok: Blok): Promise<string> {
 					: '',
 				blok.greeting,
 				`# ${blok.name}`,
-				blok.tagline
+				blok.tagline,
+				(blok.buttons ?? [])
+					.map((b) => {
+						const href = multilinkHref(b.link);
+						if (!href || !b.label) return '';
+						return `[${b.label}](${href.startsWith('/') ? SITE_URL + href : href})`;
+					})
+					.filter(Boolean)
+					.join(' · '),
+				splitList(blok.badges).join(', ')
 			]
 				.filter(Boolean)
 				.join('\n\n');
@@ -39,6 +49,22 @@ async function blokToMarkdown(blok: Blok): Promise<string> {
 			return hasImage(blok.image)
 				? `![${blok.image.alt ?? ''}](${imageUrl(blok.image.filename, 1200)})`
 				: '';
+		case 'stats':
+			return (blok.items ?? [])
+				.map((i) => `- **${i.value}** ${i.label}${i.description ? ` (${i.description})` : ''}`)
+				.join('\n');
+		case 'card_grid':
+			return [
+				blok.heading ? `## ${blok.heading}` : '',
+				...(blok.items ?? []).map((c) => {
+					const badges = splitList(c.badges);
+					return [`### ${c.title}`, c.text, badges.length ? badges.join(', ') : '']
+						.filter(Boolean)
+						.join('\n\n');
+				})
+			]
+				.filter(Boolean)
+				.join('\n\n');
 		case 'faq_section':
 			return [
 				`## ${blok.heading || 'Frequently Asked Questions'}`,

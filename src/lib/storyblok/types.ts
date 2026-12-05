@@ -10,6 +10,17 @@ export interface SbAsset {
 	focus?: string | null;
 }
 
+/** Storyblok multilink field. */
+export interface SbLink {
+	linktype?: 'url' | 'story' | 'email' | 'asset';
+	url?: string;
+	cached_url?: string;
+	anchor?: string;
+	email?: string;
+	target?: '_blank' | '_self';
+	story?: { full_slug?: string };
+}
+
 interface BlokBase {
 	_uid: string;
 	_editable?: string;
@@ -49,6 +60,46 @@ export interface HeroBlok extends BlokBase {
 	name: string;
 	tagline?: string;
 	photo?: SbAsset;
+	buttons?: ButtonBlok[];
+	/** Comma- or newline-separated list, shown as badges. */
+	badges?: string;
+}
+
+export interface ButtonBlok extends BlokBase {
+	component: 'button';
+	label: string;
+	link?: SbLink;
+	variant?: 'primary' | 'outline' | 'ghost';
+}
+
+export interface StatBlok extends BlokBase {
+	component: 'stat';
+	value: string;
+	label: string;
+	description?: string;
+}
+
+export interface StatsBlok extends BlokBase {
+	component: 'stats';
+	items?: StatBlok[];
+}
+
+export type IconName =
+	'code' | 'calendar' | 'gauge' | 'users' | 'sparkles' | 'globe' | 'rocket' | 'mountain';
+
+export interface CardBlok extends BlokBase {
+	component: 'card';
+	icon?: IconName | '';
+	title: string;
+	text?: string;
+	/** Comma- or newline-separated list, shown as badges. */
+	badges?: string;
+}
+
+export interface CardGridBlok extends BlokBase {
+	component: 'card_grid';
+	heading?: string;
+	items?: CardBlok[];
 }
 
 export interface RichTextBlok extends BlokBase {
@@ -94,7 +145,9 @@ export type Blok =
 	| ImageBlok
 	| FaqSectionBlok
 	| ContactFormBlok
-	| PostListBlok;
+	| PostListBlok
+	| StatsBlok
+	| CardGridBlok;
 
 export type StoryContent = PageContent | PostContent;
 

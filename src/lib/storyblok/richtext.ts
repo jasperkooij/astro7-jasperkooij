@@ -11,7 +11,7 @@ type Node = {
 	content?: Node[];
 };
 
-function linkHref(attrs: Record<string, any> = {}): string {
+export function linkHref(attrs: Record<string, any> = {}): string {
 	const { href = '', linktype, anchor } = attrs;
 	let url = href as string;
 	if (linktype === 'story') url = slugToPath(url.replace(/^\//, ''));

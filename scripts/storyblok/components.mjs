@@ -44,7 +44,27 @@ const pageBlocks = [
 	'image',
 	'faq_section',
 	'contact_form',
-	'post_list'
+	'post_list',
+	'stats',
+	'card_grid'
+];
+
+const listField = (display_name, pos, description) => ({
+	type: 'textarea',
+	display_name,
+	description: description ?? 'Separate items with commas or new lines. Shown as small badges.',
+	pos
+});
+
+const iconOptions = [
+	{ name: 'Code', value: 'code' },
+	{ name: 'Calendar / booking', value: 'calendar' },
+	{ name: 'Speed gauge', value: 'gauge' },
+	{ name: 'People / team', value: 'users' },
+	{ name: 'Sparkles / AI', value: 'sparkles' },
+	{ name: 'Globe', value: 'globe' },
+	{ name: 'Rocket', value: 'rocket' },
+	{ name: 'Mountain', value: 'mountain' }
 ];
 
 export const components = [
@@ -146,7 +166,112 @@ export const components = [
 					'Shown as a round portrait above the greeting and loaded first (it is the largest thing on screen). Set a focus point on the asset to control the crop.',
 				filetypes: ['images'],
 				pos: 3
+			},
+			buttons: {
+				type: 'bloks',
+				display_name: 'Buttons',
+				description: 'One or two calls to action, e.g. "Get in touch" and LinkedIn.',
+				restrict_components: true,
+				component_whitelist: ['button'],
+				maximum: 3,
+				pos: 4
+			},
+			badges: listField('Badges', 5, 'Main technologies, separated by commas. Keep it short (4–6).')
+		}
+	},
+	{
+		name: 'button',
+		display_name: 'Button',
+		is_root: false,
+		is_nestable: true,
+		preview_field: 'label',
+		schema: {
+			label: { type: 'text', display_name: 'Label', required: true, pos: 0 },
+			link: {
+				type: 'multilink',
+				display_name: 'Link',
+				description: 'A page, an external URL (opens in a new tab) or e.g. /#contact.',
+				email_link_type: true,
+				show_anchor: true,
+				allow_target_blank: true,
+				pos: 1
+			},
+			variant: {
+				type: 'option',
+				display_name: 'Style',
+				default_value: 'primary',
+				options: [
+					{ name: 'Primary (filled)', value: 'primary' },
+					{ name: 'Outline', value: 'outline' },
+					{ name: 'Text only', value: 'ghost' }
+				],
+				pos: 2
 			}
+		}
+	},
+	{
+		name: 'stats',
+		display_name: 'Stats',
+		is_root: false,
+		is_nestable: true,
+		schema: {
+			items: {
+				type: 'bloks',
+				display_name: 'Numbers',
+				description: 'Two to four key figures.',
+				restrict_components: true,
+				component_whitelist: ['stat'],
+				maximum: 4,
+				pos: 0
+			}
+		}
+	},
+	{
+		name: 'stat',
+		display_name: 'Stat',
+		is_root: false,
+		is_nestable: true,
+		preview_field: 'value',
+		schema: {
+			value: {
+				type: 'text',
+				display_name: 'Number',
+				description: 'e.g. 25+',
+				required: true,
+				pos: 0
+			},
+			label: { type: 'text', display_name: 'Label', required: true, pos: 1 },
+			description: { type: 'text', display_name: 'Small print', pos: 2 }
+		}
+	},
+	{
+		name: 'card_grid',
+		display_name: 'Cards',
+		is_root: false,
+		is_nestable: true,
+		preview_field: 'heading',
+		schema: {
+			heading: { type: 'text', display_name: 'Heading', pos: 0 },
+			items: {
+				type: 'bloks',
+				display_name: 'Cards',
+				restrict_components: true,
+				component_whitelist: ['card'],
+				pos: 1
+			}
+		}
+	},
+	{
+		name: 'card',
+		display_name: 'Card',
+		is_root: false,
+		is_nestable: true,
+		preview_field: 'title',
+		schema: {
+			icon: { type: 'option', display_name: 'Icon', options: iconOptions, pos: 0 },
+			title: { type: 'text', display_name: 'Title', required: true, pos: 1 },
+			text: { type: 'textarea', display_name: 'Text', pos: 2 },
+			badges: listField('Badges', 3)
 		}
 	},
 	{

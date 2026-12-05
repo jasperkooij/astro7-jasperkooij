@@ -1,0 +1,21 @@
+---
+import { splitList } from '../lib/storyblok/links';
+
+interface Props {
+	items?: string;
+	label: string;
+	class?: string;
+	badgeClass?: string;
+}
+
+const { items, label, class: className, badgeClass = 'badge-outline' } = Astro.props;
+const list = splitList(items);
+---
+
+{list.length > 0 && (
+	<ul class:list={['flex flex-wrap gap-2', className]} aria-label={label}>
+		{list.map((item) => (
+			<li class:list={['badge', badgeClass]}>{item}</li>
+		))}
+	</ul>
+)}
