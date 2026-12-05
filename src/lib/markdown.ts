@@ -31,6 +31,7 @@ async function blokToMarkdown(blok: Blok): Promise<string> {
 				blok.greeting,
 				`# ${blok.name}`,
 				blok.tagline,
+				blok.intro,
 				(blok.buttons ?? [])
 					.map((b) => {
 						const href = multilinkHref(b.link);
@@ -39,7 +40,10 @@ async function blokToMarkdown(blok: Blok): Promise<string> {
 					})
 					.filter(Boolean)
 					.join(' · '),
-				splitList(blok.badges).join(', ')
+				splitList(blok.badges).join(', '),
+				(blok.stats ?? [])
+					.map((i) => `- **${i.value}** ${i.label}${i.description ? ` (${i.description})` : ''}`)
+					.join('\n')
 			]
 				.filter(Boolean)
 				.join('\n\n');

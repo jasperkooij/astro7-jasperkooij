@@ -63,6 +63,9 @@ export interface HeroBlok extends BlokBase {
 	buttons?: ButtonBlok[];
 	/** Comma- or newline-separated list, shown as badges. */
 	badges?: string;
+	layout?: 'centered' | 'fullbleed' | '';
+	intro?: string;
+	stats?: StatBlok[];
 }
 
 export interface ButtonBlok extends BlokBase {

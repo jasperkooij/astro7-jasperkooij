@@ -4,6 +4,7 @@ import { editable } from '../../lib/storyblok/preview';
 import { hasImage, squareSrcset, squareUrl } from '../../lib/storyblok/image';
 import Button from './Button.astro';
 import Badges from '../Badges.astro';
+import HeroFullbleed from './HeroFullbleed.astro';
 
 interface Props {
 	blok: HeroBlok;
@@ -20,52 +21,56 @@ const photoSizes = [160, 208, 320, 416, 624];
 const sizesAttr = '(min-width: 768px) 208px, 160px';
 ---
 
-<header class="flex flex-col" {...editable(blok)}>
-	{photo && (
-		<picture class="mx-auto mt-5">
-			<source
-				type="image/avif"
-				srcset={squareSrcset(photo, photoSizes, 'avif')}
-				sizes={sizesAttr}
-			/>
-			<source
-				type="image/webp"
-				srcset={squareSrcset(photo, photoSizes, 'webp')}
-				sizes={sizesAttr}
-			/>
-			<img
-				src={squareUrl(photo, 416, 'jpeg')}
-				alt={photo.alt || blok.name}
-				width="208"
-				height="208"
-				fetchpriority="high"
-				loading="eager"
-				class="ring-base-200 size-40 rounded-full object-cover shadow-lg ring-4 md:size-52"
-			/>
-		</picture>
-	)}
-	{blok.greeting && (
-		<p class="mt-5 text-center text-[32px] leading-normal">
-			{greeting ? (
-				<>
-					<span class="text-4xl" aria-hidden="true">
-						{greeting[1]}
-					</span>
-					&nbsp;{greeting[2]}
-				</>
-			) : (
-				blok.greeting
-			)}
-		</p>
-	)}
-	<h1 class="mx-auto mt-5 text-center leading-normal uppercase">{blok.name}</h1>
-	{blok.tagline && <p class="mt-5 text-center text-[22px] leading-normal">{blok.tagline}</p>}
-	{blok.buttons?.length ? (
-		<div class="mt-8 flex flex-wrap justify-center gap-3">
-			{blok.buttons.map((button) => (
-				<Button blok={button} />
-			))}
-		</div>
-	) : null}
-	<Badges items={blok.badges} label="Main technologies" class="mt-8 justify-center" />
-</header>
+{blok.layout === 'fullbleed' ? (
+	<HeroFullbleed blok={blok} />
+) : (
+	<header class="flex flex-col" {...editable(blok)}>
+		{photo && (
+			<picture class="mx-auto mt-5">
+				<source
+					type="image/avif"
+					srcset={squareSrcset(photo, photoSizes, 'avif')}
+					sizes={sizesAttr}
+				/>
+				<source
+					type="image/webp"
+					srcset={squareSrcset(photo, photoSizes, 'webp')}
+					sizes={sizesAttr}
+				/>
+				<img
+					src={squareUrl(photo, 416, 'jpeg')}
+					alt={photo.alt || blok.name}
+					width="208"
+					height="208"
+					fetchpriority="high"
+					loading="eager"
+					class="ring-base-200 size-40 rounded-full object-cover shadow-lg ring-4 md:size-52"
+				/>
+			</picture>
+		)}
+		{blok.greeting && (
+			<p class="mt-5 text-center text-[32px] leading-normal">
+				{greeting ? (
+					<>
+						<span class="text-4xl" aria-hidden="true">
+							{greeting[1]}
+						</span>
+						&nbsp;{greeting[2]}
+					</>
+				) : (
+					blok.greeting
+				)}
+			</p>
+		)}
+		<h1 class="mx-auto mt-5 text-center leading-normal uppercase">{blok.name}</h1>
+		{blok.tagline && <p class="mt-5 text-center text-[22px] leading-normal">{blok.tagline}</p>}
+		{blok.buttons?.length ? (
+			<div class="mt-8 flex flex-wrap justify-center gap-3">
+				{blok.buttons.map((button) => (
+					<Button blok={button} />
+				))}
+			</div>
+		) : null}
+		<Badges items={blok.badges} label="Main technologies" class="mt-8 justify-center" />
+	</header>
+)}

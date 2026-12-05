@@ -21,7 +21,7 @@ node --env-file=.env scripts/storyblok/setup.mjs --content --draft  # reset Home
 
 - **Page** (`page`): blocks + page type (schema.org) + SEO tab
 - **Blog post** (`post`): title, excerpt, cover, date, rich text body + SEO tab. Put posts in a `blog` folder → `/blog/<slug>`
-- Blocks: Section (with anchor), Hero (photo, buttons, badges), Button, Rich text, Image, Stats (+ Stat), Cards (+ Card with icon and badges), FAQ (+ FAQ item), Contact form, Blog post list
+- Blocks: Section (with anchor), Hero (photo, buttons, badges; layout centered or full width with intro and stats strip), Button, Rich text, Image, Stats (+ Stat), Cards (+ Card with icon and badges), FAQ (+ FAQ item), Contact form, Blog post list
 - UI is daisyUI 5, trimmed to the components in `src/styles/global.css` (`include:`); add a component there before using it
 
 The Storyblok Visual Editor works on any deployment: drafts are only served when the request carries Storyblok's signed `_storyblok_tk` token (`src/lib/storyblok/preview.ts`).

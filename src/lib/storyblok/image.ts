@@ -19,8 +19,13 @@ export function imageUrl(
 	return `${filename}/m/${Math.round(width)}x0/filters:${filters}`;
 }
 
-export function srcset(filename: string, widths: number[], format?: 'avif' | 'webp' | 'jpeg') {
-	return widths.map((w) => `${imageUrl(filename, w, format)} ${w}w`).join(', ');
+export function srcset(
+	filename: string,
+	widths: number[],
+	format?: 'avif' | 'webp' | 'jpeg',
+	quality?: number
+) {
+	return widths.map((w) => `${imageUrl(filename, w, format, quality)} ${w}w`).join(', ');
 }
 
 /** Responsive widths up to 2× the displayed max width, never upscaling. */
@@ -67,4 +72,18 @@ export function squareSrcset(
 /** 1200×630 crop for social cards. */
 export function ogImageUrl(asset: SbAsset & { filename: string }): string {
 	return `${asset.filename}/m/1200x630/smart/filters:quality(80):format(jpeg)`;
+}
+
+/**
+ * CSS object-position for an asset's focus point ("x1xy1:x2xy2" in pixels), so object-fit:
+ * cover crops around it. Falls back to slightly above centre (faces).
+ */
+export function focusPosition(asset: { filename: string | null; focus?: string | null }): string {
+	const size = asset.filename ? assetSize(asset.filename) : null;
+	const match = asset.focus?.match(/^(\d+)x(\d+):(\d+)x(\d+)$/);
+	if (!size || !match) return '50% 30%';
+	const [x1, y1, x2, y2] = match.slice(1).map(Number);
+	const x = Math.round(((x1 + x2) / 2 / size.width) * 100);
+	const y = Math.round(((y1 + y2) / 2 / size.height) * 100);
+	return `${x}% ${y}%`;
 }

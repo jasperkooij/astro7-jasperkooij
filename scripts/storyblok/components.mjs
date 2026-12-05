@@ -176,7 +176,39 @@ export const components = [
 				maximum: 3,
 				pos: 4
 			},
-			badges: listField('Badges', 5, 'Main technologies, separated by commas. Keep it short (4–6).')
+			badges: listField(
+				'Badges',
+				5,
+				'Main technologies, separated by commas. Keep it short (4–6).'
+			),
+			layout: {
+				type: 'option',
+				display_name: 'Layout',
+				description:
+					'Full width: dark, edge-to-edge hero with the photo as background (a landscape photo covers the whole width; a portrait photo fills the right side). Use it as the first block on the page, not inside a section.',
+				default_value: 'centered',
+				options: [
+					{ name: 'Centered (round photo)', value: 'centered' },
+					{ name: 'Full width (photo background)', value: 'fullbleed' }
+				],
+				pos: 6
+			},
+			intro: {
+				type: 'textarea',
+				display_name: 'Intro',
+				description: 'One or two sentences under the name (full-width layout).',
+				max_length: 240,
+				pos: 7
+			},
+			stats: {
+				type: 'bloks',
+				display_name: 'Stats strip',
+				description: 'Up to four key figures along the bottom of the full-width hero.',
+				restrict_components: true,
+				component_whitelist: ['stat'],
+				maximum: 4,
+				pos: 8
+			}
 		}
 	},
 	{

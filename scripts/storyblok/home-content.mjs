@@ -1,5 +1,5 @@
 // Home page seed content, migrated from the Builder.io "Home" entry (Dec 2026), then reworked
-// into hero buttons/badges, stats and service cards (design round 1).
+// into hero buttons/badges, stats and service cards (design round 1), then a full-width hero.
 // `{ html }` values are converted to Storyblok richtext by setup.mjs.
 
 export const homeContent = ({ photo }) => ({
@@ -11,66 +11,66 @@ export const homeContent = ({ photo }) => ({
 	noindex: false,
 	body: [
 		{
+			component: 'hero',
+			layout: 'fullbleed',
+			greeting: "👋 Hey, I'm",
+			name: 'Jasper Kooij',
+			tagline: 'Full Stack Developer | Technology Enthusiast',
+			intro:
+				'I build fast, findable websites and booking experiences for travel, tourism, and hospitality brands, and lead the teams that ship them.',
+			photo,
+			buttons: [
+				{
+					component: 'button',
+					label: 'Get in touch',
+					variant: 'primary',
+					link: {
+						fieldtype: 'multilink',
+						linktype: 'url',
+						url: '/#contact',
+						cached_url: '/#contact'
+					}
+				},
+				{
+					component: 'button',
+					label: 'LinkedIn',
+					variant: 'outline',
+					link: {
+						fieldtype: 'multilink',
+						linktype: 'url',
+						url: 'https://www.linkedin.com/in/jasperkooij/',
+						cached_url: 'https://www.linkedin.com/in/jasperkooij/',
+						target: '_blank'
+					}
+				}
+			],
+			badges: 'Astro, Svelte, React, WordPress, Cloudflare',
+			stats: [
+				{ component: 'stat', value: '25+', label: 'Years building for the web' },
+				{
+					component: 'stat',
+					value: '6+',
+					label: 'Booking engines integrated',
+					description: 'Ventrata, FareHarbor, Rezdy and more'
+				},
+				{
+					component: 'stat',
+					value: '100',
+					label: 'PageSpeed score',
+					description: 'This site, mobile and desktop'
+				}
+			]
+		},
+		{
 			component: 'section',
 			anchor_id: 'about',
 			body: [
-				{
-					component: 'hero',
-					greeting: "👋 Hey, I'm",
-					name: 'Jasper Kooij',
-					tagline: 'Full Stack Developer | Technology Enthusiast',
-					photo,
-					buttons: [
-						{
-							component: 'button',
-							label: 'Get in touch',
-							variant: 'primary',
-							link: {
-								fieldtype: 'multilink',
-								linktype: 'url',
-								url: '/#contact',
-								cached_url: '/#contact'
-							}
-						},
-						{
-							component: 'button',
-							label: 'LinkedIn',
-							variant: 'outline',
-							link: {
-								fieldtype: 'multilink',
-								linktype: 'url',
-								url: 'https://www.linkedin.com/in/jasperkooij/',
-								cached_url: 'https://www.linkedin.com/in/jasperkooij/',
-								target: '_blank'
-							}
-						}
-					],
-					badges: 'Astro, Svelte, React, WordPress, Cloudflare'
-				},
 				{
 					component: 'rich_text',
 					size: 'large',
 					text: {
 						html: '<p>Hi, I’m Jasper Kooij—a full-stack developer and technical team leader with over 25 years at the forefront of web innovation and digital transformation. I build high-performing websites and lead cross-functional teams for travel, hospitality, and tourism clients.</p>'
 					}
-				},
-				{
-					component: 'stats',
-					items: [
-						{ component: 'stat', value: '25+', label: 'Years building for the web' },
-						{
-							component: 'stat',
-							value: '6+',
-							label: 'Booking engines integrated',
-							description: 'Ventrata, FareHarbor, Rezdy and more'
-						},
-						{
-							component: 'stat',
-							value: '100',
-							label: 'PageSpeed score',
-							description: 'This site, mobile and desktop'
-						}
-					]
 				}
 			]
 		},

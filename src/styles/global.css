@@ -16,8 +16,11 @@ html {
 	scroll-padding-top: 5rem;
 }
 
-h1 {
-	@apply text-5xl font-bold;
+/* In the base layer so utility classes (e.g. the hero's larger heading) can override it. */
+@layer base {
+	h1 {
+		@apply text-5xl font-bold;
+	}
 }
 
 body {
