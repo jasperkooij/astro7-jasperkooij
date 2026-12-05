@@ -30,7 +30,7 @@ export const GET: APIRoute = async () => {
 			`- [Sitemap](${SITE_URL}/sitemap-index.xml)`
 		].join('\n'),
 		'## WebMCP tools',
-		"The home page registers WebMCP tools (get-bio, get-services, list-technologies, list-booking-engines, scroll-to-section, and a contact-jasper form tool) via `document.modelContext`, callable by an AI agent actively driving a live browser session on this page (requires a WebMCP-capable browser and this origin's Chrome Origin Trial to be active - not callable remotely). Full tool schemas: [/.well-known/webmcp.json](https://jasperkooij.com/.well-known/webmcp.json)",
+		"The home page registers WebMCP tools (get-bio, get-services, list-technologies, list-booking-engines, get-experience, get-contact-options, list-posts, get-page-markdown, scroll-to-section, and a contact-jasper form tool) via `document.modelContext`, callable by an AI agent actively driving a live browser session on this page (requires a WebMCP-capable browser and this origin's Chrome Origin Trial to be active - not callable remotely). Full tool schemas: [/.well-known/webmcp.json](https://jasperkooij.com/.well-known/webmcp.json)",
 		'## Contact',
 		[
 			`- Email: ${site.email}`,

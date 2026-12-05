@@ -50,7 +50,7 @@ export const aiCatalog = {
 			identifier: `urn:air:${DOMAIN}:webmcp-tools`,
 			displayName: 'WebMCP tools on the homepage',
 			description:
-				'Tools the homepage registers for AI agents in a WebMCP-capable browser: bio, services, technologies, booking engines, FAQ answers, scrolling to a section and the contact form (sending needs the visitor’s confirmation). Unofficial manifest; the tools run in the page, not remotely.',
+				'Tools the homepage registers for AI agents in a WebMCP-capable browser: bio, experience, services, technologies, booking engines, contact options, blog posts, the page as Markdown, scrolling to a section and the contact form (sending needs the visitor’s confirmation). Unofficial manifest; the tools run in the page, not remotely.',
 			type: 'application/json',
 			url: `${SITE_URL}/.well-known/webmcp.json`,
 			tags: ['webmcp', 'browser-tools', 'contact'],

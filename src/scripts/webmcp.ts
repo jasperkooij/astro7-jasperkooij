@@ -87,6 +87,103 @@ function scrollToSection(section: string): string {
 	return `Scrolled to the ${section} section.`;
 }
 
+// --- Helpers for the data tools. They read what the page (or the home page) shows, so
+// the answers follow the Storyblok content without a second copy here.
+
+/** The home page document: this one when we are on it, otherwise fetched and parsed. */
+async function homeDocument(): Promise<Document> {
+	if (location.pathname === '/') return document;
+	const html = await (await fetch('/', { headers: { Accept: 'text/html' } })).text();
+	return new DOMParser().parseFromString(html, 'text/html');
+}
+
+type JsonLdNode = Record<string, any>;
+
+/** The schema.org Person from the page's JSON-LD graph. */
+function personFromJsonLd(doc: Document): JsonLdNode | undefined {
+	for (const script of doc.querySelectorAll('script[type="application/ld+json"]')) {
+		try {
+			const data = JSON.parse(script.textContent ?? '');
+			const nodes: JsonLdNode[] = data['@graph'] ?? [data];
+			const person = nodes.find((n) => n['@type'] === 'Person');
+			if (person) return person;
+		} catch {
+			// Ignore malformed blocks.
+		}
+	}
+	return undefined;
+}
+
+const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+
+async function getPageMarkdown(): Promise<string> {
+	const res = await fetch(location.pathname, { headers: { Accept: 'text/markdown' } });
+	if (!res.ok)
+		return `Could not load the Markdown version of ${location.pathname} (${res.status}).`;
+	return res.text();
+}
+
+async function getExperience(): Promise<string> {
+	const doc = await homeDocument();
+	const stats = [...doc.querySelectorAll('.hero-stats dl > div, .stats .stat')].map((el) => ({
+		value: text(el.querySelector('dd')),
+		label: text(el.querySelector('dt'))
+	}));
+	const services = [...doc.querySelectorAll('#services article')].map((card) => ({
+		title: text(card.querySelector('h3')),
+		description: text(card.querySelector('p')),
+		tools: [...card.querySelectorAll('li')].map((li) => text(li))
+	}));
+	const person = personFromJsonLd(doc);
+	return JSON.stringify(
+		{
+			name: person?.name ?? 'Jasper Kooij',
+			role: person?.jobTitle,
+			employer: person?.worksFor?.name,
+			summary: person?.description,
+			highlights: stats,
+			services,
+			bookingEngines: [...BOOKING_ENGINES],
+			knowsAbout: person?.knowsAbout ?? []
+		},
+		null,
+		2
+	);
+}
+
+async function listPosts(): Promise<string> {
+	const llms = await (await fetch('/llms.txt')).text();
+	const blog = llms.split(/^## /m).find((section) => section.startsWith('Blog'));
+	const posts = [...(blog ?? '').matchAll(/^- \[(.+?)\]\((.+?)\)(?::\s*(.*))?$/gm)].map(
+		([, title, url, description]) => ({ title, url, description: description ?? '' })
+	);
+	if (!posts.length) return 'Jasper has not published any blog posts yet.';
+	return JSON.stringify(posts, null, 2);
+}
+
+function getContactOptions(): string {
+	const person = personFromJsonLd(document);
+	const address = person?.address;
+	return JSON.stringify(
+		{
+			preferred:
+				'Contact form on https://jasperkooij.com/#contact (use the contact-jasper tool to fill it in)',
+			email: person?.email,
+			phone: person?.telephone,
+			location: address
+				? [address.addressLocality, address.addressRegion, address.addressCountry]
+						.filter(Boolean)
+						.join(', ')
+				: 'Madison, WI, US',
+			timeZone: 'America/Chicago (US Central)',
+			profiles: person?.sameAs ?? [],
+			worksWith: 'Clients across North America and Europe, mainly travel, tourism, and hospitality.'
+		},
+		null,
+		2
+	);
+}
+
 async function registerTools() {
 	const modelContext = getModelContext();
 	if (!modelContext) return;
@@ -168,6 +265,53 @@ async function registerTools() {
 				additionalProperties: false
 			},
 			execute: ({ section }) => scrollToSection(String(section ?? ''))
+		},
+		options
+	);
+	await modelContext.registerTool(
+		{
+			name: 'get-page-markdown',
+			description:
+				'Return the current page as clean Markdown (title, description, and all content), the quickest way to read the whole page.',
+			inputSchema: emptyObjectSchema,
+			execute: () => getPageMarkdown(),
+			annotations: { readOnlyHint: true }
+		},
+		options
+	);
+
+	await modelContext.registerTool(
+		{
+			name: 'get-experience',
+			description:
+				'Return Jasper Kooij’s experience as structured JSON: role, key figures (years, booking engines), services with the tools used for each, booking engines, and areas of expertise.',
+			inputSchema: emptyObjectSchema,
+			execute: () => getExperience(),
+			annotations: { readOnlyHint: true }
+		},
+		options
+	);
+
+	await modelContext.registerTool(
+		{
+			name: 'list-posts',
+			description:
+				'List Jasper Kooij’s blog posts (title, URL, and summary), newest first, as JSON.',
+			inputSchema: emptyObjectSchema,
+			execute: () => listPosts(),
+			annotations: { readOnlyHint: true }
+		},
+		options
+	);
+
+	await modelContext.registerTool(
+		{
+			name: 'get-contact-options',
+			description:
+				'Return how to reach Jasper Kooij: the contact form, email, phone, location and time zone, and social profiles, as JSON.',
+			inputSchema: emptyObjectSchema,
+			execute: () => getContactOptions(),
+			annotations: { readOnlyHint: true }
 		},
 		options
 	);
