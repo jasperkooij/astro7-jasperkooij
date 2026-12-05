@@ -1,11 +1,11 @@
 import { SITE_URL, site } from './site';
 
 /**
- * Machine-readable list of what this site offers AI agents. One document, served at
- *   /.well-known/ai-catalog.json  (AI Catalog, ai-catalog.io, specVersion 0.9)
- *   /.well-known/ard.json         (Agentic Resource Discovery v0.91, which reads `entries`)
- * Both specs allow extra members, so each entry carries the fields of both
- * (ARD wants displayName + representativeQueries; AI Catalog ignores them).
+ * Machine-readable list of what this site offers AI agents, served at
+ * /.well-known/ai-catalog.json (AI Catalog, ai-catalog.io, specVersion 0.9).
+ * Entries also carry ARD-style displayName + representativeQueries (both specs allow extra
+ * members). Deliberately no /.well-known/ard.json: ARD only accepts agent artifact types
+ * (MCP server cards, agent skills…) and Lighthouse flags llms.txt entries there.
  * Only lists things that exist: no API, MCP server or login on this site.
  */
 const DOMAIN = new URL(SITE_URL).hostname;
