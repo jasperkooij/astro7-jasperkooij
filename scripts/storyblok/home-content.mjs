@@ -5,9 +5,9 @@
 export const homeContent = ({ photo }) => ({
 	component: 'page',
 	page_type: 'ProfilePage',
-	seo_title: 'Jasper Kooij - Full Stack Developer',
+	seo_title: 'Jasper Kooij – Web Developer for Travel, Tourism & Hospitality',
 	seo_description:
-		'Full-stack developer and technical team leader with over 25 years at the forefront of web innovation.',
+		'Full-stack developer and team lead building fast, findable websites and booking engine integrations (FareHarbor, Ventrata, Rezdy) for travel and hospitality brands.',
 	noindex: false,
 	body: [
 		{
