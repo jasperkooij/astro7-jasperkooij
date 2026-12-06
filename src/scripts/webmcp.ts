@@ -193,13 +193,24 @@ async function registerTools() {
 	const { signal } = registration;
 	const options = { signal };
 
+	// Start every registration at once instead of awaiting each in turn: agents and scanners
+	// that look right after load should see all tools, and one failure must not block the rest.
+	const pending: Promise<unknown>[] = [];
+	const register = (tool: ModelContextTool, opts: typeof options) => {
+		pending.push(
+			Promise.resolve()
+				.then(() => modelContext.registerTool(tool, opts))
+				.catch((error) => console.warn(`[webmcp] Could not register ${tool.name}:`, error))
+		);
+	};
+
 	const emptyObjectSchema = {
 		type: 'object',
 		properties: {},
 		additionalProperties: false
 	} as const;
 
-	await modelContext.registerTool(
+	register(
 		{
 			name: 'get-bio',
 			description:
@@ -211,7 +222,7 @@ async function registerTools() {
 		options
 	);
 
-	await modelContext.registerTool(
+	register(
 		{
 			name: 'get-services',
 			description:
@@ -223,7 +234,7 @@ async function registerTools() {
 		options
 	);
 
-	await modelContext.registerTool(
+	register(
 		{
 			name: 'list-technologies',
 			description: 'List frontend, CMS, and deployment technologies Jasper Kooij specializes in.',
@@ -234,7 +245,7 @@ async function registerTools() {
 		options
 	);
 
-	await modelContext.registerTool(
+	register(
 		{
 			name: 'list-booking-engines',
 			description:
@@ -247,7 +258,7 @@ async function registerTools() {
 		options
 	);
 
-	await modelContext.registerTool(
+	register(
 		{
 			name: 'scroll-to-section',
 			description:
@@ -268,7 +279,7 @@ async function registerTools() {
 		},
 		options
 	);
-	await modelContext.registerTool(
+	register(
 		{
 			name: 'get-page-markdown',
 			description:
@@ -280,7 +291,7 @@ async function registerTools() {
 		options
 	);
 
-	await modelContext.registerTool(
+	register(
 		{
 			name: 'get-experience',
 			description:
@@ -292,7 +303,7 @@ async function registerTools() {
 		options
 	);
 
-	await modelContext.registerTool(
+	register(
 		{
 			name: 'list-posts',
 			description:
@@ -304,7 +315,7 @@ async function registerTools() {
 		options
 	);
 
-	await modelContext.registerTool(
+	register(
 		{
 			name: 'get-contact-options',
 			description:
@@ -315,6 +326,8 @@ async function registerTools() {
 		},
 		options
 	);
+
+	await Promise.all(pending);
 }
 
 void registerTools();
