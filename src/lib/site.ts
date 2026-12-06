@@ -26,7 +26,7 @@ export const site = {
 	sameAs: [
 		'https://www.linkedin.com/in/jasperkooij/',
 		'https://bsky.app/profile/jasperkooij.com',
-		'https://twitter.com/jasperkooij',
+		'https://x.com/jasperkooij',
 		'https://github.com/jasperkooij'
 	]
 } as const;

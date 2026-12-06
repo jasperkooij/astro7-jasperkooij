@@ -36,7 +36,8 @@ export const GET: APIRoute = async () => {
 			`- Email: ${site.email}`,
 			'- LinkedIn: https://www.linkedin.com/in/jasperkooij/',
 			'- GitHub: https://github.com/jasperkooij',
-			'- Bluesky: https://bsky.app/profile/jasperkooij.com'
+			'- Bluesky: https://bsky.app/profile/jasperkooij.com',
+			'- X: https://x.com/jasperkooij'
 		].join('\n')
 	].join('\n\n');
 
